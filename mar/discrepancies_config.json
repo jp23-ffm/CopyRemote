@@ -1,0 +1,33 @@
+{
+  "title": "Hardware - Data Quality Dashboard",
+  "item_label": "Hardware assets",
+  "invalid_values": ["", "MISSING", "N/A", "NA", "UNKNOWN", "NULL", "NONE", "-", "EMPTY"],
+  "no_region_label": "No region",
+  "no_country_label": "No country",
+  "region_groups": {
+    "EMEA + EURO": ["EMEA", "EURO"]
+  },
+  "checks": {
+    "SERVER_IP": {"label": "Server IP"},
+    "REGION": {"label": "Region"},
+    "IDRAC_IP": {"label": "iDRAC IP"},
+    "DATACENTER": {"label": "Datacenter"},
+    "WARRANTY_ACTIVE": {"label": "Warranty Active", "valid_values": ["YES"], "gauge_title": "Warranty not active"}
+  },
+  "duplicate_checks": {
+    "DUPLICATE_SERIAL": {"field": "SERIAL", "label": "Duplicate Serial", "ischecked": "False"},
+    "DUPLICATE_SERVER_ID": {"field": "SERVER_ID", "label": "Duplicate Server Name", "ischecked": "False"}
+  },
+  "categories": {"catdisc": "Discrepancy"},
+  "column_defaults": {"selectionsection": "catdisc", "ischecked": "True", "position": "after_primary"},
+  "columns": {
+    "DAYS_OPEN": {"displayname": "Days Open", "selectionsection": "cat6", "ischecked": "True", "inputname": "daysopen", "position": "last"}
+  },
+  "thresholds": {"critical": 90, "warning": 97, "good": 100},
+  "colors": {"critical": "#dc3545", "warning": "#ffc107", "good": "#28a744"},
+  "trend_colors": {
+    "any_missing": "#A0826D", "SERVER_IP": "#dc3545", "REGION": "#0dcaf0",
+    "IDRAC_IP": "#6f42c1", "DATACENTER": "#fd7e14", "WARRANTY_ACTIVE": "#20c997",
+    "DUPLICATE_SERIAL": "#e83e8c", "DUPLICATE_SERVER_ID": "#6610f2"
+  }
+}
