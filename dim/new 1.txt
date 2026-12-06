@@ -1,0 +1,69 @@
+IMPORT_JOURNAL_SHOWN = 20  # lines of the journal shown on the import page
+EXPAND_IDS_MAX = 10000  # '#' filter: above this many matching servers, keep the subquery instead of an id list
+
+app_name=__package__.split('.')[-1]
+
+
+def construct_query(key, terms):
+    """
+    Build the Q object of one filtered column.
+    Values (plain = contains, @ = exact) are alternatives: OR. Exclusions (! = contains,
+    !@ or @! = exact) apply to all of them: AND. The order of the terms does not matter.
+    """
+    include = Q()
+    exclude = Q()
+    for term in terms:
+        if not term:  # "A,,B" in a URL or saved search: an empty term would match every row
+            continue
+        if term.startswith(('!@', '@!')):
+            exclude &= ~Q(**{f'{key}__iexact': term[2:]})
+        elif term.startswith('@'):
+            include |= Q(**{f'{key}__iexact': term[1:]})
+        elif term.startswith('!'):
+            exclude &= ~Q(**{f'{key}__icontains': term[1:]})
+        elif term.startswith('#'):  # Expand: keep ALL rows of the servers having at least one row matching the term
+            term = term[1:]
+            lookup = 'icontains'
+            if term.startswith('@'):  # '#@term' = exact match on the matching row
+                term = term[1:]
+                lookup = 'iexact'
+            if term:
+                matching = Server.objects.filter(**{f'{key}__{lookup}': term})
+                # Fetch the ids once: as a subquery combined with other filters, PostgreSQL may pick a
+                # nested loop that rescans the table for every row (nginx timeouts)
+                ids = list(matching.order_by().values_list('SERVER_ID', flat=True).distinct()[:EXPAND_IDS_MAX + 1])
+                if len(ids) <= EXPAND_IDS_MAX:
+                    include |= Q(SERVER_ID__in=ids)
+                else:  # too many ids for an IN list: keep the subquery
+                    include |= Q(SERVER_ID__in=matching.values('SERVER_ID'))
+        else:
+            include |= Q(**{f'{key}__icontains': term})
+    return include & exclude
+
+---------
+
+  Pour le confirmer en prod (lecture seule)
+
+  Dans python manage.py shell sur l'environnement PostgreSQL, en remplaçant les valeurs par celles d'un cas qui plante :
+
+  from django.db import connection
+  from businesscontinuity.views import construct_query
+  from businesscontinuity.models import Server
+
+  with connection.cursor() as c:
+      c.execute("SET statement_timeout = '60s'")  # cette session uniquement
+
+  qs = (Server.objects
+        .filter(construct_query('DATACENTER', ['PA']))
+        .filter(construct_query('DAP_NAME', ['#XXX'])))
+  print(qs.explain())               # plan seul, instantané
+  print(qs.explain(analyze=True))   # exécution réelle, coupée à 60 s
+
+  Dans le plan, il faut regarder :
+  - Hypothèse confirmée si tu vois Nested Loop avec un Seq Scan on businesscontinuity_server u0 et un loops= élevé.
+  - Comportement normal si tu vois Hash Semi Join ou hashed SubPlan. Dans ce cas il faudra chercher ailleurs.
+  
+
+Piste rapide à tester avant de coder : faire ANALYZE businesscontinuity_server; en prod, ce qui met à jour les
+  statistiques de la table sans rien modifier aux données. Si elles étaient périmées, ça peut suffire à corriger le
+  plan. Mais c'est une action en prod, à toi de décider.
