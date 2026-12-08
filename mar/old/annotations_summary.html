@@ -1,0 +1,256 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chimera - Inventory annotations</title>
+    <link rel="stylesheet" type="text/css" href="{% static 'inventory/css/inventory.css' %}">
+    <link rel="icon" type="image/svg+xml" href="{% static 'inventory/img/favicon.svg' %}">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <style>
+        .rs-page { padding: 16px 24px; }
+        .rs-title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+        .rs-title h2 { margin: 0; font-size: 1.25rem; color: var(--text-6); }
+
+        .rs-counters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+        .rs-counter { display: inline-flex; align-items: baseline; gap: 6px; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border-1); background: var(--bg-14); color: var(--text-6); text-decoration: none; font-size: 0.85rem; }
+        .rs-counter strong { font-size: 1.05rem; }
+        .rs-counter.active { border-color: var(--text-13); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); font-weight: 600; }
+        .rs-counter.obso strong { color: #6b46c1; }
+        .rs-counter.danger strong { color: #b91c1c; }
+        .rs-counter-sep { width: 1px; background: var(--border-1); margin: 0 4px; }
+        .rs-counter-label { align-self: center; font-size: 0.85rem; font-weight: 600; color: #6b46c1; }
+
+        .rs-filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; padding: 12px; margin-bottom: 14px; border: 1px solid var(--border-1); border-radius: 8px; background: var(--bg-14); }
+        .rs-filter-actions { display: flex; gap: 6px; margin-left: auto; }
+        .rs-obso-filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; width: 100%; margin: 4px 0 0; padding: 10px 0 0; border: 0; border-top: 1px dashed var(--border-1); min-width: 0; }
+        .rs-obso-filters[hidden] { display: none; }
+        .rs-filters .rs-group-label { width: 100%; font-size: 0.8rem; font-weight: 600; color: #6b46c1; }
+        .rs-filters label { display: flex; flex-direction: column; gap: 3px; font-size: 0.8rem; font-weight: 600; color: var(--text-13); }
+        .rs-filters input, .rs-filters select { padding: 5px 8px; font-size: 0.85rem; border: 1px solid var(--border-1); border-radius: 5px; background: var(--bg-14); color: var(--text-6); font-family: inherit; }
+        .rs-filters input[name="server"], .rs-filters input[name="q"] { min-width: 200px; }
+        .rs-filters input:focus, .rs-filters select:focus { outline: none; border-color: var(--text-13); }
+        /* margin/font/line-height/transform reset: inventory.css styles every <button> globally */
+        .rs-btn { box-sizing: border-box; margin: 0; padding: 5px 12px; font-family: inherit; font-size: 0.85rem; font-weight: 400; line-height: 1.4; border-radius: 5px; border: 1px solid var(--border-1); background: var(--bg-14); color: var(--text-6); cursor: pointer; text-decoration: none; display: inline-block; vertical-align: middle; }
+        .rs-btn:hover { background: var(--bg-15); box-shadow: none; transform: none; }
+        .rs-btn:focus { outline: none; }
+        .rs-btn.primary { background: #2563eb; border-color: #2563eb; color: #fff; }
+        .rs-btn.primary:hover { background: #1d4ed8; }
+        .rs-btn.small { padding: 2px 8px; font-size: 0.78rem; }
+
+        .rs-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; background: var(--bg-14); border: 1px solid var(--border-1); border-radius: 8px; overflow: hidden; }
+        .rs-table th { text-align: left; padding: 8px 10px; background: var(--bg-15); color: var(--text-6); font-weight: 600; border-bottom: 1px solid var(--border-1); white-space: nowrap; }
+        .rs-table td { padding: 7px 10px; border-bottom: 1px solid var(--border-1); color: var(--text-6); vertical-align: top; }
+        .rs-table tr:last-child td { border-bottom: 0; }
+        .rs-table tr.resolved td { opacity: 0.7; }
+        .rs-nowrap { white-space: nowrap; }
+        .rs-sub { font-size: 0.78rem; color: var(--text-13); }
+        .rs-item a { color: inherit; font-weight: 600; text-decoration: none; }
+        .rs-item a:hover { text-decoration: underline; }
+        .rs-empty { padding: 30px; text-align: center; color: var(--text-13); }
+        .rs-text { white-space: pre-wrap; word-break: break-word; }
+        .rs-ritm { font-size: 0.78rem; color: var(--text-13); background: var(--bg-15); padding: 1px 5px; border-radius: 3px; }
+        .rs-obso { margin-top: 4px; font-size: 0.8rem; color: var(--text-13); }
+        .rs-eol-passed { color: #b91c1c; font-weight: 600; }
+
+        .rs-type { display: inline-block; font-size: 0.75rem; font-weight: 600; padding: 2px 8px; border-radius: 10px; background: #e2e8f0; color: #4a5568; white-space: nowrap; }
+        .rs-type.t-ERROR { background: #fee2e2; color: #991b1b; }
+        .rs-type.t-WARNING { background: #feebc8; color: #7c2d12; }
+        .rs-type.t-INFO { background: #dbeafe; color: #1e40af; }
+        .rs-type.t-OBSO { background: #e9d8fd; color: #44337a; }
+
+        .rs-status { display: inline-block; font-size: 0.75rem; font-weight: 600; padding: 2px 8px; border-radius: 10px; }
+        .rs-status.open { background: #feebc8; color: #7c2d12; }
+        .rs-status.resolved { background: #e2e8f0; color: #4a5568; }
+        .rs-msg { color: #b91c1c; font-size: 0.8rem; margin-top: 4px; }
+
+        .rs-pagination { display: flex; gap: 6px; align-items: center; justify-content: flex-end; margin-top: 12px; font-size: 0.85rem; color: var(--text-13); }
+    </style>
+</head>
+<body>
+<script>
+    if (localStorage.getItem('darkMode') === 'true') { document.documentElement.setAttribute('data-theme', 'dark-mode'); }
+</script>
+
+<div id="topbar">
+    <div id="app-info"><span>Inventory - Annotations</span></div>
+    <div id="user-info">
+        <span>Welcome, {{ user.username }}</span>
+        <a href="{% url 'logout' %}">Logout</a>
+    </div>
+</div>
+
+<div class="rs-page">
+    <div class="rs-title">
+        <h2>Annotations</h2>
+        <div>
+            <a class="rs-btn" href="{% url 'inventory:server_view' %}">Back to inventory</a>
+            <a class="rs-btn" href="{% url 'inventory:annotations_summary_export' %}?{{ query_string }}">Export CSV</a>
+        </div>
+    </div>
+
+    {# Status counters ignore the status filter; clicking one applies it. OBSO counters are for open entries. #}
+    <div class="rs-counters">
+        <a class="rs-counter{% if not filters.status %} active{% endif %}" href="?{{ query_no_status }}&status=">All <strong>{{ total }}</strong></a>
+        <a class="rs-counter{% if filters.status == 'open' %} active{% endif %}" href="?{{ query_no_status }}&status=open">Open <strong>{{ counts.open }}</strong></a>
+        <a class="rs-counter{% if filters.status == 'resolved' %} active{% endif %}" href="?{{ query_no_status }}&status=resolved">Resolved <strong>{{ counts.resolved }}</strong></a>
+        <span class="rs-counter-sep"></span>
+        <span class="rs-counter-label">OBSO</span>
+        <a class="rs-counter obso{% if filters.type == 'OBSO' and filters.status == 'open' and not filters.eol %} active{% endif %}" href="?{{ obso_query }}&status=open&sort=eol">Open <strong>{{ obso_counts.open }}</strong></a>
+        <a class="rs-counter obso{% if filters.type == 'OBSO' and filters.status == 'resolved' %} active{% endif %}" href="?{{ obso_query }}&status=resolved">Resolved <strong>{{ obso_counts.resolved }}</strong></a>
+        <a class="rs-counter danger{% if filters.type == 'OBSO' and filters.eol == 'passed' %} active{% endif %}" href="?{{ obso_query }}&status=open&eol=passed&sort=eol">End of support passed <strong>{{ obso_counts.passed }}</strong></a>
+    </div>
+
+    <form class="rs-filters" method="get">
+        <label>From <input type="date" name="date_from" value="{{ filters.date_from }}"></label>
+        <label>To <input type="date" name="date_to" value="{{ filters.date_to }}"></label>
+        <label>Type
+            <select name="type" id="filter-type">
+                <option value="">All</option>
+                {% for t in predefined_types %}<option value="{{ t }}"{% if filters.type == t %} selected{% endif %}>{{ t }}</option>{% endfor %}
+            </select>
+        </label>
+        <label>Status
+            <select name="status">
+                <option value="">All</option>
+                {% for s in statuses %}<option value="{{ s }}"{% if filters.status == s %} selected{% endif %}>{{ s|capfirst }}</option>{% endfor %}
+            </select>
+        </label>
+        <label>User
+            <select name="user">
+                <option value="">All</option>
+                {% for u in users %}<option value="{{ u }}"{% if filters.user == u %} selected{% endif %}>{{ u }}</option>{% endfor %}
+            </select>
+        </label>
+        <label>Server
+            <input type="text" name="server" value="{{ filters.server }}" placeholder="Contains... (@ for exact)">
+        </label>
+        <label>Text, RITM or product
+            <input type="text" name="q" value="{{ filters.q }}" placeholder="Contains...">
+        </label>
+        <label>Sort
+            <select name="sort">
+                <option value="newest"{% if filters.sort == 'newest' or not filters.sort %} selected{% endif %}>Newest first</option>
+                <option value="oldest"{% if filters.sort == 'oldest' %} selected{% endif %}>Oldest first</option>
+                <option value="eol"{% if filters.sort == 'eol' %} selected{% endif %}>End of support, soonest first</option>
+            </select>
+        </label>
+        <div class="rs-filter-actions">
+            <button type="submit" class="rs-btn primary">Filter</button>
+            <a class="rs-btn" href="{% url 'inventory:annotations_summary' %}">Reset</a>
+        </div>
+
+        {# Only shown (and submitted) when the OBSO type is selected #}
+        <fieldset class="rs-obso-filters" id="obso-filters"{% if filters.type != 'OBSO' %} hidden disabled{% endif %}>
+        <div class="rs-group-label">Obsolescence (OBSO)</div>
+        <label>Category
+            <select name="category">
+                <option value="">All</option>
+                {% for value, label in obso_categories %}<option value="{{ value }}"{% if filters.category == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select>
+        </label>
+        <label>Product <input type="text" name="product" value="{{ filters.product }}" placeholder="Contains..."></label>
+        <label>Version <input type="text" name="version" value="{{ filters.version }}" placeholder="Contains..."></label>
+        <label>End of support
+            <select name="eol">
+                <option value="">Any</option>
+                {% for value, label in eol_filters %}<option value="{{ value }}"{% if filters.eol == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select>
+        </label>
+        </fieldset>
+    </form>
+
+    {% if page_obj.object_list %}
+    <table class="rs-table">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Server</th>
+                <th>Type</th>
+                <th>Annotation</th>
+                <th>User</th>
+                <th>Status</th>
+                <th>Resolved</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for e in page_obj %}
+            <tr class="{{ e.status }}" data-id="{{ e.id }}" data-server="{{ e.SERVER_ID }}">
+                <td class="rs-nowrap">{{ e.created_at|date:"d.m.Y" }}<div class="rs-sub">{{ e.created_at|date:"H:i" }}</div></td>
+                <td class="rs-item rs-nowrap">
+                    <a href="{% url 'inventory:server_view' %}?server=@{{ e.SERVER_ID|urlencode }}" title="Open in the inventory">{{ e.SERVER_ID }}</a>
+                </td>
+                <td>{% if e.type %}<span class="rs-type t-{{ e.type }}">{{ e.type }}</span>{% endif %}</td>
+                <td>
+                    {% if not e.text_is_auto %}<div class="rs-text">{{ e.text }}</div>{% endif %}
+                    {% if e.servicenow %}<span class="rs-ritm">{{ e.servicenow }}</span>{% endif %}
+                    {% if e.is_obso %}
+                    <div class="rs-obso">
+                        {% if e.obso_category %}{{ e.get_obso_category_display }} &middot; {% endif %}
+                        <strong>{{ e.obso_product }}{% if e.obso_version %} {{ e.obso_version }}{% endif %}</strong>
+                        {% if e.obso_eol_date %} &middot; <span class="{% if e.obso_eol_date < today %}rs-eol-passed{% endif %}">End of support: {{ e.obso_eol_date|date:"d.m.Y" }}{% if e.obso_eol_date < today %} (passed){% endif %}</span>{% endif %}
+                        {% if e.obso_target %} &middot; Target: {{ e.obso_target }}{% endif %}
+                    </div>
+                    {% endif %}
+                </td>
+                <td class="rs-nowrap">{{ e.created_by|default:"Unknown" }}</td>
+                <td><span class="rs-status {{ e.status }}">{{ e.status }}</span></td>
+                <td>
+                    {% if e.resolved_by %}{{ e.resolved_by }}<div class="rs-sub">{{ e.resolved_at|date:"d.m.Y H:i" }}</div>{% endif %}
+                </td>
+                <td class="rs-action-cell">
+                    <button type="button" class="rs-btn small" data-action="{% if e.status == 'open' %}resolve{% else %}reopen{% endif %}" onclick="setStatus(this)">
+                        {% if e.status == 'open' %}Resolve{% else %}Reopen{% endif %}
+                    </button>
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    {% if page_obj.has_other_pages %}
+    <div class="rs-pagination">
+        {% if page_obj.has_previous %}<a class="rs-btn small" href="?{{ query_string }}&page={{ page_obj.previous_page_number }}">&larr; Previous</a>{% endif %}
+        <span>Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }} ({{ page_obj.paginator.count }} annotations)</span>
+        {% if page_obj.has_next %}<a class="rs-btn small" href="?{{ query_string }}&page={{ page_obj.next_page_number }}">Next &rarr;</a>{% endif %}
+    </div>
+    {% endif %}
+    {% else %}
+    <div class="rs-table rs-empty">No annotation matches these filters.</div>
+    {% endif %}
+</div>
+
+<script>
+    // Show the OBSO filters as soon as OBSO is picked; disabled fields are not submitted
+    document.getElementById('filter-type').addEventListener('change', function () {
+        const box = document.getElementById('obso-filters');
+        const isObso = this.value === 'OBSO';
+        box.hidden = !isObso;
+        box.disabled = !isObso;
+    });
+
+    function csrf() { return document.querySelector('meta[name="csrf-token"]').getAttribute('content'); }
+
+    function setStatus(btn) {
+        const row = btn.closest('tr');
+        btn.disabled = true;
+        fetch('/inventory/annotation/' + encodeURIComponent(row.dataset.server) + '/', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/x-www-form-urlencoded', 'X-CSRFToken': csrf()},
+            body: new URLSearchParams({action: btn.dataset.action, entry_id: row.dataset.id})
+        })
+        .then(r => r.json().then(j => { if (!r.ok || j.success === false) throw new Error(j.message || r.status); return j; }))
+        .then(() => window.location.reload())
+        .catch(e => {
+            btn.disabled = false;
+            const cell = btn.closest('td');
+            let m = cell.querySelector('.rs-msg');
+            if (!m) { m = document.createElement('div'); m.className = 'rs-msg'; cell.appendChild(m); }
+            m.textContent = e.message;
+        });
+    }
+</script>
+</body>
+</html>
