@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BC Edit Scopes</title>
+    <style>
+        :root {
+            --bg-page: #f4f4f4;
+            --bg-card: #fff;
+            --bg-frame: #f7f7f7;
+            --bg-hover: #f1f5fb;
+            --text-main: #333;
+            --text-soft: #666;
+            --text-title: #0056b3;
+            --accent: #007bff;
+            --accent-hover: #0056b3;
+            --border: #d6d6d6;
+            --shadow: rgba(0, 0, 0, 0.1);
+            --full-bg: #e8f5e9;
+            --full-text: #2e7d32;
+            --scoped-bg: #fff4e5;
+            --scoped-text: #a15c00;
+            --admin-bg: #ede7f6;
+            --admin-text: #5e35b1;
+            --error-bg: #f8d7da;
+            --error-text: #721c24;
+            --ok-bg: #d4edda;
+            --ok-text: #155724;
+        }
+
+        [data-theme="dark-mode"] {
+            --bg-page: #2c2c2c;
+            --bg-card: #2a2a2a;
+            --bg-frame: #353535;
+            --bg-hover: #333a44;
+            --text-main: #c8c8c8;
+            --text-soft: #9a9a9a;
+            --text-title: #7aa7e0;
+            --accent: #618fc5;
+            --accent-hover: #4f78a8;
+            --border: #444;
+            --shadow: rgba(255, 255, 255, 0.05);
+            --full-bg: #1f3a24;
+            --full-text: #81c784;
+            --scoped-bg: #3d2f1a;
+            --scoped-text: #ffb74d;
+            --admin-bg: #2f2640;
+            --admin-text: #b39ddb;
+            --error-bg: #4a1f24;
+            --error-text: #f5b5b0;
+            --ok-bg: #1f3a24;
+            --ok-text: #a5d6a7;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            font-size: 13px;
+            line-height: 1.5;
+            color: var(--text-main);
+            background-color: var(--bg-page);
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 30px auto;
+            background-color: var(--bg-card);
+            padding: 28px 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px var(--shadow);
+        }
+
+        h1 { color: var(--text-title); margin: 0 0 6px; font-size: 1.6em; }
+        h2 { color: var(--text-title); font-size: 1.15em; margin: 30px 0 10px; }
+
+        .intro { color: var(--text-soft); margin: 0 0 20px; }
+        .intro li { margin-bottom: 3px; }
+
+        .toolbar { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; }
+        .toolbar input[type="search"] {
+            flex: 1;
+            padding: 8px 10px;
+            border: 1px solid var(--border);
+            border-radius: 5px;
+            background: var(--bg-card);
+            color: var(--text-main);
+            font-size: 13px;
+        }
+        .toolbar .count { color: var(--text-soft); white-space: nowrap; }
+
+        table { width: 100%; border-collapse: collapse; }
+        th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+        th { font-weight: bold; background: var(--bg-frame); }
+        tr.user-row:hover td { background: var(--bg-hover); }
+        .username { font-weight: bold; }
+        .full-name { color: var(--text-soft); display: block; font-size: 12px; }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 12px;
+            margin: 0 4px 3px 0;
+        }
+        .badge.full { background: var(--full-bg); color: var(--full-text); }
+        .badge.scoped { background: var(--scoped-bg); color: var(--scoped-text); }
+        .badge.admin { background: var(--admin-bg); color: var(--admin-text); }
+        .badge.source { background: var(--bg-frame); color: var(--text-soft); border: 1px solid var(--border); }
+        .no-editor { color: var(--scoped-text); font-size: 12px; display: block; margin-top: 3px; }
+
+        button {
+            font-size: 13px;
+            padding: 6px 14px;
+            border-radius: 5px;
+            border: 1px solid var(--accent);
+            background: var(--accent);
+            color: #fff;
+            cursor: pointer;
+        }
+        button:hover { background: var(--accent-hover); }
+        button.ghost { background: transparent; color: var(--accent); }
+        button.ghost:hover { background: var(--bg-hover); }
+        button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        tr.editor-row td { background: var(--bg-frame); }
+        .dc-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+            gap: 4px 16px;
+            margin: 6px 0 10px;
+        }
+        .dc-grid label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+        .editor-hint { color: var(--text-soft); margin: 0 0 8px; }
+        .editor-actions { display: flex; gap: 8px; align-items: center; }
+        .editor-actions .quick { margin-left: auto; }
+
+        .status { margin-top: 8px; padding: 6px 10px; border-radius: 5px; display: none; }
+        .status.error { display: block; background: var(--error-bg); color: var(--error-text); }
+        .status.ok { display: block; background: var(--ok-bg); color: var(--ok-text); }
+
+        .empty { color: var(--text-soft); padding: 20px 10px; }
+        .log td { font-size: 12.5px; }
+        .back-link { display: inline-block; margin-top: 24px; color: var(--accent); }
+    </style>
+</head>
+<body>
+
+<script>
+    if (localStorage.getItem('darkMode') === 'true') {
+        document.documentElement.setAttribute('data-theme', 'dark-mode');
+    }
+</script>
+
+<div class="container">
+    {% csrf_token %}
+    <h1>Edit Scopes</h1>
+    <ul class="intro">
+        <li>An editor without a scope has full access, as before. Tick datacenters to limit an editor to them.</li>
+        <li>A limited editor can only change servers whose lines are all in their datacenters: single edit, Bulk Edit, DR reset, CSV imports and Apply BC Rules (sibling included).</li>
+        <li>BC admins always have full access. Editor rights themselves come from the AD group or the Chimera permissions, not from this page.</li>
+    </ul>
+
+    <div class="toolbar">
+        <input type="search" id="userSearch" placeholder="Search a user, a datacenter..." autocomplete="off">
+        <span class="count" id="userCount"></span>
+    </div>
+
+    <table id="scopeTable">
+        <thead>
+            <tr><th>User</th><th>Rights</th><th>Edit scope</th><th></th></tr>
+        </thead>
+        <tbody id="scopeBody"></tbody>
+    </table>
+    <div class="empty" id="noMatch" style="display: none;">No user matches your search.</div>
+
+    <h2>Recent changes</h2>
+    {% if logs %}
+    <table class="log">
+        <thead><tr><th>Date</th><th>By</th><th>User</th><th>Before</th><th>After</th></tr></thead>
+        <tbody>
+            {% for log in logs %}
+            <tr>
+                <td>{{ log.date|date:"Y-m-d H:i:s" }}</td>
+                <td>{{ log.admin_username }}</td>
+                <td>{{ log.target_username }}</td>
+                <td>{{ log.before|join:", "|default:"Full access" }}</td>
+                <td>{{ log.after|join:", "|default:"Full access" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="empty">No change yet.</p>
+    {% endif %}
+
+    <a class="back-link" href="{% url 'businesscontinuity:server_view' %}">Back to the servers list</a>
+</div>
+
+{{ rows|json_script:"scopeRows" }}
+{{ datacenters|json_script:"scopeDatacenters" }}
+
+<script>
+(function () {
+    const rows = JSON.parse(document.getElementById('scopeRows').textContent);
+    const datacenters = JSON.parse(document.getElementById('scopeDatacenters').textContent);
+    const saveUrl = "{% url 'businesscontinuity:edit_scopes_save' %}";
+    const csrf = document.querySelector('[name=csrfmiddlewaretoken]').value;
+    const body = document.getElementById('scopeBody');
+    const search = document.getElementById('userSearch');
+    let openEditor = null;  // {row, tr} of the user being edited
+
+    function el(tag, className, text) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined) node.textContent = text;
+        return node;
+    }
+
+    function scopeCell(row) {
+        const cell = el('td');
+        if (row.is_admin) {
+            cell.appendChild(el('span', 'badge admin', 'Full access (BC admin)'));
+        } else if (!row.scope.length) {
+            cell.appendChild(el('span', 'badge full', 'Full access'));
+        } else {
+            row.scope.forEach(dc => cell.appendChild(el('span', 'badge scoped', dc)));
+        }
+        return cell;
+    }
+
+    function renderRow(row) {
+        const tr = el('tr', 'user-row');
+        tr.dataset.userId = row.id;
+
+        const user = el('td');
+        user.appendChild(el('span', 'username', row.username));
+        if (row.full_name) user.appendChild(el('span', 'full-name', row.full_name));
+        tr.appendChild(user);
+
+        const rights = el('td');
+        row.sources.forEach(source => rights.appendChild(el('span', 'badge source', source)));
+        if (!row.is_editor) rights.appendChild(el('span', 'no-editor', 'No editor rights any more: the scope has no effect.'));
+        tr.appendChild(rights);
+
+        tr.appendChild(scopeCell(row));
+
+        const action = el('td');
+        if (!row.is_admin) {
+            const button = el('button', 'ghost', 'Change');
+            button.type = 'button';
+            button.addEventListener('click', () => toggleEditor(row, tr));
+            action.appendChild(button);
+        }
+        tr.appendChild(action);
+        return tr;
+    }
+
+    function render() {
+        body.innerHTML = '';
+        closeEditor();
+        rows.forEach(row => body.appendChild(renderRow(row)));
+        applySearch();
+    }
+
+    function closeEditor() {
+        if (openEditor && openEditor.panel) openEditor.panel.remove();
+        openEditor = null;
+    }
+
+    function toggleEditor(row, tr) {
+        const wasOpen = openEditor && openEditor.row.id === row.id;
+        closeEditor();
+        if (wasOpen) return;
+
+        const panel = el('tr', 'editor-row');
+        const cell = el('td');
+        cell.colSpan = 4;
+        cell.appendChild(el('p', 'editor-hint', `Datacenters ${row.username} can edit. Nothing ticked = full access.`));
+
+        const grid = el('div', 'dc-grid');
+        datacenters.forEach(dc => {
+            const label = el('label');
+            const box = el('input');
+            box.type = 'checkbox';
+            box.value = dc;
+            box.checked = row.scope.includes(dc);
+            label.append(box, ' ' + dc);
+            grid.appendChild(label);
+        });
+        cell.appendChild(grid);
+
+        const actions = el('div', 'editor-actions');
+        const save = el('button', '', 'Save');
+        save.type = 'button';
+        const cancel = el('button', 'ghost', 'Cancel');
+        cancel.type = 'button';
+        const full = el('button', 'ghost quick', 'Full access');
+        full.type = 'button';
+        full.title = 'Untick every datacenter';
+        actions.append(save, cancel, full);
+        cell.appendChild(actions);
+
+        const status = el('div', 'status');
+        cell.appendChild(status);
+        panel.appendChild(cell);
+        tr.after(panel);
+        openEditor = { row, tr, panel };
+
+        cancel.addEventListener('click', closeEditor);
+        full.addEventListener('click', () => grid.querySelectorAll('input').forEach(box => { box.checked = false; }));
+        save.addEventListener('click', () => {
+            const chosen = Array.from(grid.querySelectorAll('input:checked')).map(box => box.value);
+            save.disabled = true;
+            status.className = 'status';
+            fetch(saveUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrf },
+                body: JSON.stringify({ user_id: row.id, datacenters: chosen }),
+            })
+            .then(r => r.json())
+            .then(data => {
+                save.disabled = false;
+                if (data.error) {
+                    status.className = 'status error';
+                    status.textContent = data.error;
+                    return;
+                }
+                row.scope = data.scope;
+                // A change appears in the log after a reload
+                if (data.changed) {
+                    window.location.reload();
+                } else {
+                    closeEditor();
+                }
+            })
+            .catch(() => {
+                save.disabled = false;
+                status.className = 'status error';
+                status.textContent = 'Network error: nothing was saved.';
+            });
+        });
+    }
+
+    function applySearch() {
+        const term = search.value.trim().toLowerCase();
+        let shown = 0;
+        body.querySelectorAll('tr.user-row').forEach(tr => {
+            const row = rows.find(r => String(r.id) === tr.dataset.userId);
+            const text = [row.username, row.full_name, ...row.scope, ...row.sources].join(' ').toLowerCase();
+            const match = !term || text.includes(term);
+            tr.style.display = match ? '' : 'none';
+            if (!match && openEditor && openEditor.tr === tr) closeEditor();
+            if (match) shown++;
+        });
+        document.getElementById('userCount').textContent = `${shown} user${shown !== 1 ? 's' : ''}`;
+        document.getElementById('noMatch').style.display = rows.length && !shown ? '' : 'none';
+    }
+
+    search.addEventListener('input', applySearch);
+    if (!rows.length) {
+        document.getElementById('noMatch').textContent = 'No BC editor found.';
+        document.getElementById('noMatch').style.display = '';
+    }
+    render();
+})();
+</script>
+
+</body>
+</html>
