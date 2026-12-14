@@ -1,0 +1,35 @@
+{
+    "calendar": {
+        "months_before": 1,
+        "months_after": 3,
+        "years_ahead": 1
+    },
+
+    "criteria": {
+        "REGION": {"label": "Region"},
+        "SUB_REGION": {"label": "Sub Region"}
+    },
+
+    "scopes": {
+        "linux_prod": {
+            "label": "Linux [Prod]",
+            "color": "#d9534f",
+            "filters": {"OSFAMILY": ["@LINUX"], "ENVIRONMENT": ["@PROD", "@DR"]}
+        },
+        "linux_nonprod": {
+            "label": "Linux [Non-Prod]",
+            "color": "#f0ad4e",
+            "filters": {"OSFAMILY": ["@LINUX"], "ENVIRONMENT": ["!@PROD", "!@DR"]}
+        },
+        "windows_prod": {
+            "label": "Windows [Prod]",
+            "color": "#337ab7",
+            "filters": {"OSFAMILY": ["@WINDOWS"], "ENVIRONMENT": ["@PROD", "@DR"]}
+        },
+        "windows_nonprod": {
+            "label": "Windows [Non-Prod]",
+            "color": "#5cb85c",
+            "filters": {"OSFAMILY": ["@WINDOWS"], "ENVIRONMENT": ["!@PROD", "!@DR"]}
+        }
+    }
+}

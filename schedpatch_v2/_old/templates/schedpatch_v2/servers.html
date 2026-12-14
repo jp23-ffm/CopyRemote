@@ -1,0 +1,421 @@
+{% load static %}
+{% load inventory_custom_filters %}
+{% load nav_tags %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chimera - Patching</title>
+
+    {# Layout, table and filters are shared with the inventory page #}
+    <link rel="stylesheet" type="text/css" href="{% static 'inventory/css/inventory.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'inventory/css/flatpickr.min.css' %}">
+    <script src="{% static 'inventory/js/flatpickr.min.js' %}"></script>
+
+    <link rel="icon" type="image/svg+xml" href="{% static 'inventory/img/favicon.svg' %}">
+    <script id="json-data" type="application/json">{{ json_data|safe }}</script>
+</head>
+
+<body>
+
+<script>
+    if (localStorage.getItem('darkMode') === 'true') {
+        document.documentElement.setAttribute('data-theme', 'dark-mode');
+    }
+</script>
+
+    <div id="topbar">
+
+        <div id="app-info">
+            {% render_nav 'schedpatch_v2' 'servers' %}
+        </div>
+
+        <div id="user-info">
+            <button class="help-icon" onclick="openSettingsModal()">⚙️</button>
+            <span>    </span>
+            <span>Welcome, {{ user.username }}</span>
+            <a href="{% url 'logout' %}">Logout</a>
+        </div>
+
+    </div>  <!-- topbar -->
+
+    <div class="container">
+
+        <div class="content">
+
+            <div class="sidebar-container">
+
+                <div class="sidebar">
+
+                    <h2>Show/Hide Columns</h2>
+
+                    <form id="columnSelector">
+
+                        <label>
+                            <input type="checkbox" id="selectAllColumns"> Select All / Default selection
+                        </label>
+                        <br><br>
+
+                        <div class="sidebar-search-wrap">
+                            <input type="text" id="sidebarSearch" placeholder="Search fields..." autocomplete="off">
+                            <button type="button" id="sidebarSearchClear" title="Clear search" aria-label="Clear search">&times;</button>
+                        </div>
+                        <br>
+
+                        <div id="categories-wrapper">
+
+                            <div id="sidebar-no-results" style="display:none; font-size:11px; color: var(--text-3); font-style: italic; padding: 4px 0;">Nothing found</div>
+
+                            {% for section in category_fields %}
+                                <div class="category">
+
+                                    <div class="category-header">
+                                        <input type="checkbox" class="category-checkbox" data-category="{{ section.category }}">
+                                        <span class="category-title" data-target="{{ section.category }}">{{ section.title }}</span>
+                                    </div>
+
+                                    <div class="category-content" id="{{ section.category }}">
+                                        {% for field in section.fields %}
+                                            <label>
+                                                <input type="checkbox" class="column-checkbox" data-column="{{ field.key }}"
+                                                    {% if field.ischecked %}checked{% endif %} {% if field.ischeckeddisabled %}disabled{% endif %}>
+                                                    {{ field.displayname }}
+                                            </label>
+                                            <br>
+                                        {% endfor %}
+                                    </div>  <!-- category-content -->
+
+                                </div>  <!-- category -->
+                            {% endfor %}
+
+                        </div>  <!-- categories-wrapper -->
+
+                    </form>  <!-- columnSelector -->
+
+                </div>  <!-- sidebar -->
+
+                <div class="log-date-container">
+                    <p>You are seeing Patching Data</p>
+
+                    {% if last_status %}
+                        <p style="color: {% if last_status.success %}green{% else %}red{% endif %};">
+                            Last import: {{ last_status.date_import }}
+                        </p>
+                    {% else %}
+                        <p style="color: blue;">Last import: No import performed yet</p>
+                    {% endif %}
+
+                </div>  <!-- log-date-container -->
+
+                <div class="toggle-button" id="toggleSidebar">
+                    <i class="chevron-toggle">&lt;</i>
+                </div>  <!-- toggle-button  -->
+
+            </div>  <!-- sidebar-container -->
+
+            <div class="tabs">
+
+                <div id="menu">
+                    <div id="totalRecords">
+                        Total Servers: <span>{{ page_obj.paginator.count }}</span>
+                    </div>
+                </div>  <!-- menu -->
+
+                <div class="tab-content">
+
+                    <div id="tab1" class="tab active">
+
+                        <div class="main-content">
+
+                            <div id="filters-wrapper">
+                                <div id="filters-container" class="collapsed" data-clickable="true">
+                                    <span id="chevron" class="chevron">... ▼</span>
+                                    <div class="filter-tags" id="filterTags">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="table-container">
+                                {% include 'schedpatch_v2/table.html' %}
+                            </div> <!-- table-container -->
+
+                            <div class="buttons-container">
+
+                                <button type="button" id="clearFiltersButton">Clear Filters</button>
+
+                                <div class="pagination">
+
+                                    <label for="page_size">Records per page:</label>
+
+                                    <select id="page_size" name="page_size" onchange="applyPageSize()">
+                                        <option value="20" {% if page_size == 20 %}selected{% endif %}>20</option>
+                                        <option value="50" {% if page_size == 50 %}selected{% endif %}>50</option>
+                                        <option value="100" {% if page_size == 100 %}selected{% endif %}>100</option>
+                                    </select>
+
+                                    <span class="step-links">
+
+                                    {% if page_obj.has_previous %}
+                                        <a href="?page=1{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value|urlencode }}{% endif %}{% endfor %}" onclick="updateURL(this.href); return false;">&laquo; First</a>
+                                        <a href="?page={{ page_obj.previous_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value|urlencode }}{% endif %}{% endfor %}" onclick="updateURL(this.href); return false;">Previous</a>
+                                    {% endif %}
+
+                                    <span class="current">
+                                        Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                                    </span>
+
+                                    {% if page_obj.has_next %}
+                                        <a href="?page={{ page_obj.next_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value|urlencode }}{% endif %}{% endfor %}" onclick="updateURL(this.href); return false;">Next</a>
+                                        <a href="?page={{ page_obj.paginator.num_pages }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value|urlencode }}{% endif %}{% endfor %}" onclick="updateURL(this.href); return false;">Last &raquo;</a>
+                                    {% endif %}
+
+                                    </span>  <!-- step-links -->
+
+                                </div>  <!-- pagination -->
+
+                            </div>  <!-- buttons-container -->
+
+                        </div> <!-- main-content -->
+
+                    </div>  <!-- tab active -->
+
+                </div>  <!-- tab-content -->
+
+            </div>  <!-- tabs -->
+
+        </div> <!-- content -->
+
+    </div> <!-- container -->
+
+    {% include 'common/settings_modal.html' %}
+
+    <script src="{% static 'inventory/js/filter.js' %}"></script>
+    <script src="{% static 'schedpatch_v2/js/column-lazy-loader.js' %}"></script>
+    <script src="{% static 'inventory/js/server_collapse_state.js' %}"></script>
+    <script src="{% static 'common/js/settings-modal.js' %}"></script>
+
+    <script>
+
+        const filterTagsDiv = document.getElementById('filterTags');
+        const filtersContainer = document.getElementById('filters-container');
+        const chevron = document.getElementById('chevron');
+        const noFiltersMessage = document.createElement('div');
+        const sidebarContainer = document.querySelector('.sidebar-container');
+        const toggleButton = document.getElementById('toggleSidebar');
+        const appname = '{{ appname }}';
+        noFiltersMessage.id = 'no-filters-message';
+        noFiltersMessage.textContent = 'No filters';
+        noFiltersMessage.style.textAlign = 'left';
+        noFiltersMessage.style.color = '#777';
+
+        let isExpandable = false;
+
+        initSettingsModal(appname);
+
+        /* -- URL Update when changing the page -- */
+
+        function updateURL(href) {
+            const url = new URL(href, window.location.origin);
+            const searchParams = new URLSearchParams(url.search);
+
+            const visibleColumns = Array.from(document.querySelectorAll('.column-checkbox'))
+                .filter(checkbox => checkbox.checked)
+                .map(checkbox => checkbox.getAttribute('data-column'))
+                .join(',');
+            searchParams.set('visible_columns', visibleColumns);
+
+            const currentParams = new URLSearchParams(window.location.search);
+            for (const [key, value] of currentParams.entries()) {
+                if (key.startsWith('cat_')) {
+                    searchParams.set(key, value);
+                }
+            }
+
+            window.location.href = `${url.pathname}?${searchParams.toString()}`;
+        }
+
+        /* -- Categories Sidebar -- */
+
+        function updateSidebarState() {
+            const isCollapsed = sidebarContainer.classList.contains('collapsed');
+            toggleButton.querySelector('i').innerHTML = isCollapsed ? '&gt;' : '&lt;';
+            localStorage.setItem(`${appname}sidebarCollapsed`, isCollapsed);
+            loadExpandedState();
+            checkIfMultipleLines();
+        }
+
+        toggleButton.addEventListener('click', () => {
+            sidebarContainer.classList.toggle('collapsed');
+            updateSidebarState();
+        });
+
+        function loadSidebarState() {
+            const isCollapsed = localStorage.getItem(`${appname}sidebarCollapsed`) === 'true';
+            sidebarContainer.classList.toggle('collapsed', isCollapsed);
+            updateSidebarState();
+        }
+
+        /* -- Sidebar field search -- */
+
+        const sidebarSearchInput = document.getElementById('sidebarSearch');
+        const sidebarSearchClear = document.getElementById('sidebarSearchClear');
+
+        sidebarSearchClear.addEventListener('click', function () {
+            sidebarSearchInput.value = '';
+            sidebarSearchInput.dispatchEvent(new Event('input'));
+            sidebarSearchInput.focus();
+        });
+
+        sidebarSearchInput.addEventListener('input', function () {
+            sidebarSearchClear.style.display = this.value ? 'block' : 'none';
+            const term = this.value.toLowerCase().trim();
+            const form = document.getElementById('columnSelector');
+            const categories = document.querySelectorAll('#columnSelector .category');
+            form.classList.toggle('is-searching', term.length > 0);
+
+            const noResults = document.getElementById('sidebar-no-results');
+
+            if (!term) {
+                noResults.style.display = 'none';
+                const urlParams = new URLSearchParams(window.location.search);
+                categories.forEach(cat => {
+                    cat.style.display = '';
+                    cat.querySelector('.category-header').style.display = '';
+                    cat.querySelectorAll('.category-content label').forEach(lbl => {
+                        lbl.style.display = '';
+                        const br = lbl.nextElementSibling;
+                        if (br && br.tagName === 'BR') br.style.display = '';
+                    });
+                    // Restore collapsed/expanded state from URL (mirrors restoreCategoryStateFromURL in filter.js)
+                    const content = cat.querySelector('.category-content');
+                    if (content) {
+                        const state = urlParams.get('cat_' + content.id);
+                        content.classList.toggle('hidden', state === null || state === 'false');
+                    }
+                });
+                return;
+            }
+
+            categories.forEach(cat => {
+                let hasMatch = false;
+                cat.querySelectorAll('.category-content label').forEach(lbl => {
+                    const matches = lbl.textContent.toLowerCase().includes(term);
+                    lbl.style.display = matches ? '' : 'none';
+                    const br = lbl.nextElementSibling;
+                    if (br && br.tagName === 'BR') br.style.display = matches ? '' : 'none';
+                    if (matches) hasMatch = true;
+                });
+
+                cat.style.display = hasMatch ? '' : 'none';
+                if (hasMatch) {
+                    cat.querySelector('.category-header').style.display = 'none';
+                    cat.querySelector('.category-content').classList.remove('hidden');
+                }
+            });
+
+            const anyMatch = [...categories].some(cat => cat.style.display !== 'none');
+            noResults.style.display = anyMatch ? 'none' : '';
+        });
+
+        /* -- Filter Bar -- */
+
+        function loadExpandedState() {
+            const isExpanded = localStorage.getItem(`${appname}filtersContainerExpanded`) === 'true';
+            filtersContainer.classList.toggle('expanded', isExpanded);
+            updateChevron();
+            if (isExpanded) {
+                filtersContainer.style.width = localStorage.getItem(`${appname}filtersContainerWidth`);
+            }
+        }
+
+        function saveExpandedState(isExpanded) {
+            localStorage.setItem(`${appname}filtersContainerExpanded`, isExpanded);
+            if (isExpanded) {
+                localStorage.setItem(`${appname}filtersContainerWidth`, filtersContainer.offsetWidth + 'px');
+            }
+        }
+
+        chevron.addEventListener('click', (event) => {
+            const isExpanded = !filtersContainer.classList.contains('expanded');
+            filtersContainer.classList.toggle('expanded', isExpanded);
+            filtersContainer.style.width = isExpanded ? (filtersContainer.offsetWidth - 27) + 'px' : '';
+            saveExpandedState(isExpanded);
+            updateChevron();
+            event.stopPropagation();
+            checkIfMultipleLines();
+        });
+
+        function updateChevron() {
+            chevron.textContent = filtersContainer.classList.contains('expanded') ? '... ▲' : '... ▼';
+        }
+
+        function checkIfMultipleLines() {
+            const clone = filterTagsDiv.cloneNode(true);
+            clone.style.visibility = 'hidden';
+            clone.style.position = 'absolute';
+            clone.style.width = filterTagsDiv.offsetWidth + 'px';
+            clone.style.flexWrap = 'wrap';
+            document.body.appendChild(clone);
+            const fullHeight = clone.offsetHeight;
+            document.body.removeChild(clone);
+
+            isExpandable = fullHeight > 50;  // Bigger than the default height
+            const isExpanded = localStorage.getItem(`${appname}filtersContainerExpanded`) === 'true';
+
+            if (isExpandable) {
+                filtersContainer.setAttribute('data-clickable', 'true');
+                chevron.style.display = 'block';
+                if (!isExpanded) {
+                    localStorage.removeItem(`${appname}filtersContainerExpanded`);
+                    localStorage.removeItem(`${appname}filtersContainerWidth`);
+                }
+            } else {
+                filtersContainer.removeAttribute('data-clickable');
+                filtersContainer.classList.remove('expanded');
+                chevron.style.display = 'none';
+                filtersContainer.style.width = '';
+            }
+
+            updateChevron();
+            updateFiltersDisplay();
+        }
+
+        function updateFiltersDisplay() {
+            if (filterTagsDiv.children.length === 0) {
+                if (!filtersContainer.contains(noFiltersMessage)) {
+                    filtersContainer.insertBefore(noFiltersMessage, filterTagsDiv);
+                }
+            } else if (filtersContainer.contains(noFiltersMessage)) {
+                filtersContainer.removeChild(noFiltersMessage);
+            }
+        }
+
+        /* -- Load and Resize events -- */
+
+        window.addEventListener('load', () => {
+            loadSidebarState();
+            loadExpandedState();
+            checkIfMultipleLines();
+        });
+
+        window.addEventListener('resize', () => {
+            const wasExpanded = filtersContainer.classList.contains('expanded');
+            checkIfMultipleLines();
+            if (isExpandable && wasExpanded) {
+                filtersContainer.classList.add('expanded');
+            } else {
+                filtersContainer.classList.remove('expanded');
+                updateChevron();
+                updateFiltersDisplay();
+            }
+        });
+
+        checkIfMultipleLines();
+        updateChevron();
+
+    </script>
+
+</body>
+</html>

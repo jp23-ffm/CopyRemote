@@ -1,0 +1,70 @@
+{# Patching campaigns calendar (under the table) + edition modal for campaign admins #}
+
+<div class="spc-wrap collapsed" id="spcWrap">
+
+<div class="spc-handle collapsed" id="spcToggle" title="Show / hide the patching calendar"><i class="chevron-toggle">&lt;</i></div>
+
+<div id="spcPanel" class="spc-panel collapsed"
+     data-calendar-url="{% url 'schedpatch_v2:campaign_calendar' %}"
+     data-list-url="{% url 'schedpatch_v2:campaign_list' %}"
+     data-save-url="{% url 'schedpatch_v2:campaign_save' %}"
+     data-delete-url="{% url 'schedpatch_v2:campaign_delete' campaign_id=0 %}"
+     data-can-edit="{{ can_edit_campaigns|yesno:'true,false' }}">
+
+    <div class="spc-bar">
+        <span class="spc-title">Patching calendar</span>
+        <div class="spc-nav">
+            <button type="button" id="spcPrev" title="Previous month">&lt;</button>
+            <span class="spc-range" id="spcRange"></span>
+            <button type="button" id="spcNext" title="Next month">&gt;</button>
+            <button type="button" id="spcToday">Today</button>
+        </div>
+        <div class="spc-legend">
+            {% for scope in campaign_options.scopes %}
+                <span class="spc-legend-item" title="{{ scope.imposed }}"><span class="spc-chip" style="background: {{ scope.color }};"></span>{{ scope.label }}</span>
+            {% endfor %}
+        </div>
+        {% if can_edit_campaigns %}
+            <button type="button" class="spc-edit-btn" id="spcEditBtn">Edit campaign info</button>
+        {% endif %}
+    </div>
+
+    <div class="spc-body" id="spcBody">
+        <div class="spc-scroll" id="spcScroll">
+            <table class="spc-table" id="spcTable"></table>
+        </div>
+    </div>
+</div>
+
+</div>  <!-- spc-wrap -->
+
+<!-- Wave details popup (click on a calendar cell) -->
+<div id="spcPopup" class="spc-popup" style="display: none;"></div>
+
+{% if can_edit_campaigns %}
+<!-- Campaign edition modal -->
+<div id="spcModal" class="spc-overlay" style="display: none;">
+    {% csrf_token %}
+    <div class="spc-modal">
+        <div class="spc-modal-head">
+            <h2>Patching campaigns</h2>
+            <button type="button" class="spc-popup-close" id="spcModalClose" title="Close">&times;</button>
+        </div>
+        <div class="spc-modal-body">
+            <div class="spc-section-title">Existing campaigns</div>
+            <div id="spcList"></div>
+
+            <div class="spc-section-title">Create / edit</div>
+            <div id="spcBlocks"></div>
+            <button type="button" class="spc-add-btn" id="spcAddCampaign">Add campaign +</button>
+        </div>
+        <div class="spc-modal-foot">
+            <span class="spc-error" id="spcError"></span>
+            <button type="button" class="spc-btn-light" id="spcCancel">Cancel</button>
+            <button type="button" class="spc-submit" id="spcSubmit">Submit</button>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{{ campaign_options|json_script:"spc-options" }}

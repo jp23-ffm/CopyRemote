@@ -1,0 +1,884 @@
+{
+    "categories": {
+        "p1": "Server",
+        "p2": "Patching",
+        "p3": "Precheck",
+        "p4": "Default Schedule",
+        "p5": "Blacklist",
+        "inv_cat1": "Inventory - Application",
+        "inv_cat2": "Inventory - Hardware",
+        "inv_cat3": "Inventory - Operating System",
+        "inv_cat4": "Inventory - Perimeter/Scope",
+        "inv_cat5": "Inventory - Product",
+        "inv_cat6": "Inventory - Status",
+        "inv_cat7": "Inventory - Virtual",
+        "inv_cat8": "Inventory - Patching"
+    },
+    "fields": {
+        "SERVERNAME": {
+            "displayname": "Server Name",
+            "selectionsection": "p1",
+            "ischecked": "True",
+            "inputname": "servername",
+            "ischeckeddisabled": "True"
+        },
+        "SUB_REGION": {
+            "displayname": "Sub Region",
+            "selectionsection": "p1",
+            "ischecked": "True",
+            "inputname": "subregion",
+            "listbox": "subregions",
+            "listboxmsg": "Sub Region",
+            "listid": "subregion"
+        },
+        "TEMPLATE": {
+            "displayname": "Template",
+            "selectionsection": "p1",
+            "ischecked": "True",
+            "inputname": "template",
+            "listbox": "templates",
+            "listboxmsg": "Template",
+            "listid": "template"
+        },
+        "HOST_COMMENT": {
+            "displayname": "Host Comment",
+            "selectionsection": "p1",
+            "ischecked": "False",
+            "inputname": "hostcomment"
+        },
+        "SLOT_ID": {
+            "displayname": "Slot ID",
+            "selectionsection": "p1",
+            "ischecked": "False",
+            "inputname": "slotid"
+        },
+        "SCHEDULE_ID": {
+            "displayname": "Schedule ID",
+            "selectionsection": "p1",
+            "ischecked": "False",
+            "inputname": "scheduleid"
+        },
+        "HOST_DEFAULT_SCHEDULE_COMMENT": {
+            "displayname": "Host Default Schedule Comment",
+            "selectionsection": "p1",
+            "ischecked": "False",
+            "inputname": "hostdefschedcomment"
+        },
+        "SERVER_PATCHING_STATUS": {
+            "displayname": "Patching Status",
+            "selectionsection": "p2",
+            "ischecked": "True",
+            "inputname": "patchingstatus",
+            "listbox": "patchingstatuss",
+            "listboxmsg": "Patching Status",
+            "listid": "patchingstatus"
+        },
+        "PATCHING_SUMMARY": {
+            "displayname": "Patching Summary",
+            "selectionsection": "p2",
+            "ischecked": "False",
+            "inputname": "patchingsummary"
+        },
+        "PROGRAMMING_STATUS": {
+            "displayname": "Programming Status",
+            "selectionsection": "p2",
+            "ischecked": "True",
+            "inputname": "programmingstatus",
+            "listbox": "programmingstatuss",
+            "listboxmsg": "Programming Status",
+            "listid": "programmingstatus"
+        },
+        "SERVER_CAMPAIGN_STATUS": {
+            "displayname": "Campaign Status",
+            "selectionsection": "p2",
+            "ischecked": "True",
+            "inputname": "campaignstatus",
+            "listbox": "campaignstatuss",
+            "listboxmsg": "Campaign Status",
+            "listid": "campaignstatus"
+        },
+        "NEXT_PATCH_START_TIME": {
+            "displayname": "Next Patch Start",
+            "selectionsection": "p2",
+            "ischecked": "True",
+            "inputname": "nextpatchstart"
+        },
+        "LAST_PATCH_START_TIME": {
+            "displayname": "Last Patch Start",
+            "selectionsection": "p2",
+            "ischecked": "True",
+            "inputname": "lastpatchstart"
+        },
+        "NEXT_MANUAL_PATCH_START_TIME": {
+            "displayname": "Next Manual Patch Start",
+            "selectionsection": "p2",
+            "ischecked": "False",
+            "inputname": "nextmanualpatchstart"
+        },
+        "LAST_MANUAL_PATCH_START_TIME": {
+            "displayname": "Last Manual Patch Start",
+            "selectionsection": "p2",
+            "ischecked": "False",
+            "inputname": "lastmanualpatchstart"
+        },
+        "LATEST_PATCHING_TOWER_JOB_ID": {
+            "displayname": "Latest Patching Tower Job",
+            "selectionsection": "p2",
+            "ischecked": "False",
+            "inputname": "patchingtowerjob"
+        },
+        "MOVEMENT_BLOCKED": {
+            "displayname": "Movement Blocked",
+            "selectionsection": "p2",
+            "ischecked": "True",
+            "inputname": "movementblocked",
+            "listbox": "movementblockeds",
+            "listboxmsg": "Movement Blocked",
+            "listid": "movementblocked"
+        },
+        "NEXT_PRECHECK_START_TIME": {
+            "displayname": "Next Precheck Start",
+            "selectionsection": "p3",
+            "ischecked": "False",
+            "inputname": "nextprecheckstart"
+        },
+        "LAST_PRECHECK_START_TIME": {
+            "displayname": "Last Precheck Start",
+            "selectionsection": "p3",
+            "ischecked": "False",
+            "inputname": "lastprecheckstart"
+        },
+        "PRECHECK_TEMPLATE": {
+            "displayname": "Precheck Template",
+            "selectionsection": "p3",
+            "ischecked": "False",
+            "inputname": "prechecktemplate",
+            "listbox": "prechecktemplates",
+            "listboxmsg": "Precheck Template",
+            "listid": "prechecktemplate"
+        },
+        "PRECHECK_STATUS": {
+            "displayname": "Precheck Status",
+            "selectionsection": "p3",
+            "ischecked": "True",
+            "inputname": "precheckstatus",
+            "listbox": "precheckstatuss",
+            "listboxmsg": "Precheck Status",
+            "listid": "precheckstatus"
+        },
+        "PRECHECK_SUMMARY": {
+            "displayname": "Precheck Summary",
+            "selectionsection": "p3",
+            "ischecked": "False",
+            "inputname": "precheckssummary"
+        },
+        "PRECHECK_PROGRAMMING_STATUS": {
+            "displayname": "Precheck Programming Status",
+            "selectionsection": "p3",
+            "ischecked": "False",
+            "inputname": "precheckprogstatus",
+            "listbox": "precheckprogstatuss",
+            "listboxmsg": "Precheck Programming Status",
+            "listid": "precheckprogstatus"
+        },
+        "LATEST_PRECHECK_TOWER_JOB_ID": {
+            "displayname": "Latest Precheck Tower Job",
+            "selectionsection": "p3",
+            "ischecked": "False",
+            "inputname": "prechecktowerjob"
+        },
+        "DEFAULT_SCHEDULE_NAME": {
+            "displayname": "Default Schedule",
+            "selectionsection": "p4",
+            "ischecked": "True",
+            "inputname": "defschedname",
+            "listbox": "defschednames",
+            "listboxmsg": "Default Schedule",
+            "listid": "defschedname"
+        },
+        "DEFAULT_SCHEDULE_START_TIME": {
+            "displayname": "Default Schedule Start",
+            "selectionsection": "p4",
+            "ischecked": "False",
+            "inputname": "defschedstart"
+        },
+        "DEFAULT_SCHEDULE_COMMENT": {
+            "displayname": "Default Schedule Comment",
+            "selectionsection": "p4",
+            "ischecked": "False",
+            "inputname": "defschedcomment"
+        },
+        "DEFAULT_SCHEDULE_PAAS_BOOL": {
+            "displayname": "Default Schedule PaaS",
+            "selectionsection": "p4",
+            "ischecked": "False",
+            "inputname": "defschedpaas",
+            "listbox": "defschedpaass",
+            "listboxmsg": "Default Schedule PaaS",
+            "listid": "defschedpaas"
+        },
+        "DEFAULT_SCHEDULE_WAVE_NAME": {
+            "displayname": "Default Schedule Wave",
+            "selectionsection": "p4",
+            "ischecked": "True",
+            "inputname": "defschedwave",
+            "listbox": "defschedwaves",
+            "listboxmsg": "Default Schedule Wave",
+            "listid": "defschedwave"
+        },
+        "DEFAULT_SCHEDULE_ID": {
+            "displayname": "Default Schedule ID",
+            "selectionsection": "p4",
+            "ischecked": "False",
+            "inputname": "defschedid"
+        },
+        "BLACKLIST_NAME": {
+            "displayname": "Blacklist",
+            "selectionsection": "p5",
+            "ischecked": "True",
+            "inputname": "blacklistname",
+            "listbox": "blacklistnames",
+            "listboxmsg": "Blacklist",
+            "listid": "blacklistname"
+        },
+        "BLACKLIST_COMMENT": {
+            "displayname": "Blacklist Comment",
+            "selectionsection": "p5",
+            "ischecked": "False",
+            "inputname": "blacklistcomment"
+        },
+        "BLACKLIST_IS_PERMANENT": {
+            "displayname": "Blacklist Permanent",
+            "selectionsection": "p5",
+            "ischecked": "False",
+            "inputname": "blacklistpermanent",
+            "listbox": "blacklistpermanents",
+            "listboxmsg": "Blacklist Permanent",
+            "listid": "blacklistpermanent"
+        },
+        "BLACKLIST_START_TIME": {
+            "displayname": "Blacklist Start",
+            "selectionsection": "p5",
+            "ischecked": "False",
+            "inputname": "blackliststart"
+        },
+        "BLACKLIST_END_TIME": {
+            "displayname": "Blacklist End",
+            "selectionsection": "p5",
+            "ischecked": "False",
+            "inputname": "blacklistend"
+        },
+        "BLACKLIST_REQUESTER": {
+            "displayname": "Blacklist Requester",
+            "selectionsection": "p5",
+            "ischecked": "False",
+            "inputname": "blacklistrequester"
+        },
+        "BLACKLIST_RISK_CARD": {
+            "displayname": "Blacklist Risk Card",
+            "selectionsection": "p5",
+            "ischecked": "False",
+            "inputname": "blacklistriskcard"
+        },
+        "BLACKLIST_SERVERNAME": {
+            "displayname": "Blacklist Server Name",
+            "selectionsection": "p5",
+            "ischecked": "False",
+            "inputname": "blacklistservername"
+        },
+        "BLACKLIST_CAMPAIGN_NAME": {
+            "displayname": "Blacklist Campaign",
+            "selectionsection": "p5",
+            "ischecked": "False",
+            "inputname": "blacklistcampaign",
+            "listbox": "blacklistcampaigns",
+            "listboxmsg": "Blacklist Campaign",
+            "listid": "blacklistcampaign"
+        },
+        "BLACKLIST_ID": {
+            "displayname": "Blacklist ID",
+            "selectionsection": "p5",
+            "ischecked": "False",
+            "inputname": "blacklistid"
+        },
+        "DOMAIN": {
+            "displayname": "Domain",
+            "selectionsection": "inv_cat3",
+            "listbox": "domains",
+            "listboxmsg": "Domain",
+            "listid": "domain",
+            "inputname": "domain",
+            "ischecked": "False",
+            "model_extra": "inventory"
+        },
+        "REGION": {
+            "displayname": "Region",
+            "selectionsection": "inv_cat4",
+            "listbox": "regions",
+            "listboxmsg": "Region",
+            "listid": "region",
+            "ischecked": "False",
+            "inputname": "region",
+            "model_extra": "inventory"
+        },
+        "SNOW_APPLICATION_AUID": {
+            "displayname": "SNow Application AUID",
+            "selectionsection": "inv_cat1",
+            "inputname": "snow_app_auid",
+            "ischecked": "False",
+            "model_extra": "inventory"
+        },
+        "SNOW_APPLICATION_NAME": {
+            "displayname": "SNow Application Name",
+            "selectionsection": "inv_cat1",
+            "inputname": "snow_app_name",
+            "ischecked": "False",
+            "model_extra": "inventory"
+        },
+        "APP_NAME_VALUE": {
+            "displayname": "Application Server Name",
+            "selectionsection": "inv_cat1",
+            "ischecked": "True",
+            "inputname": "app_name",
+            "model_extra": "inventory"
+        },
+        "APP_AUID_VALUE": {
+            "displayname": "Application Server AUID",
+            "selectionsection": "inv_cat1",
+            "ischecked": "False",
+            "inputname": "app_auid",
+            "model_extra": "inventory"
+        },
+        "APP_ITCONTINUITYCRITICALITY": {
+            "displayname": "IT Continuity Criticality",
+            "selectionsection": "inv_cat1",
+            "listbox": "itcontinuitylvls",
+            "listboxmsg": "IT Continuity Crit.",
+            "listid": "itcontinuitylvl",
+            "ischecked": "False",
+            "inputname": "itcontinuitylvl",
+            "model_extra": "inventory"
+        },
+        "CPU": {
+            "displayname": "CPU",
+            "selectionsection": "inv_cat2",
+            "inputname": "pamelacpu",
+            "ischecked": "False",
+            "model_extra": "inventory"
+        },
+        "DISK": {
+            "displayname": "Disk",
+            "selectionsection": "inv_cat2",
+            "inputname": "serverdisk",
+            "ischecked": "False",
+            "model_extra": "inventory"
+        },
+        "RAM": {
+            "displayname": "RAM",
+            "selectionsection": "inv_cat2",
+            "inputname": "serverram",
+            "ischecked": "False",
+            "model_extra": "inventory"
+        },
+        "APP_MANAGER": {
+            "displayname": "Application Manager",
+            "selectionsection": "inv_cat1",
+            "inputname": "appmanager",
+            "ischecked": "False",
+            "model_extra": "inventory"
+        },
+        "APP_PRODUCTIONDOMAINMANAGER": {
+            "displayname": "PRD Domain Manager",
+            "selectionsection": "inv_cat1",
+            "inputname": "prddomainmanager",
+            "ischecked": "False",
+            "model_extra": "inventory"
+        },
+        "APP_SUPPORTGROUP_NAME": {
+            "displayname": "Application Support Group",
+            "selectionsection": "inv_cat1",
+            "inputname": "supportgrpname",
+            "ischecked": "False",
+            "model_extra": "inventory"
+        },
+        "APP_SUPPORTGROUP_EMAIL": {
+            "displayname": "Application Support Group Email",
+            "selectionsection": "inv_cat1",
+            "inputname": "supportgrpemail",
+            "ischecked": "False",
+            "model_extra": "inventory"
+        },
+        "ASSETGEN_CABINET": {
+            "displayname": "Cabinet",
+            "selectionsection": "inv_cat2",
+            "inputname": "assetgen_cabinet",
+            "ischecked": "False",
+            "model_extra": "inventory"
+        },
+        "SERIAL": {
+            "displayname": "Serial",
+            "selectionsection": "inv_cat2",
+            "ischecked": "False",
+            "inputname": "serial",
+            "model_extra": "inventory"
+        },
+        "SNOW_SUPPORTGROUP": {
+            "displayname": "Server Support Group",
+            "selectionsection": "inv_cat4",
+            "inputname": "supportgroup",
+            "ischecked": "False",
+            "model_extra": "inventory"
+        },
+        "APP_PRODUCTIONMANAGER": {
+            "displayname": "Production Manager",
+            "selectionsection": "inv_cat1",
+            "inputname": "productionmanager",
+            "ischecked": "False",
+            "model_extra": "inventory"
+        },
+        "APP_SECPROFILE": {
+            "displayname": "Security Profile",
+            "selectionsection": "inv_cat1",
+            "listbox": "securityprofiles",
+            "listboxmsg": "Security Profile",
+            "listid": "securityprofile",
+            "inputname": "securityprofile",
+            "ischecked": "False",
+            "model_extra": "inventory"
+        },
+        "SNOW_DATACENTER": {
+            "displayname": "Datacenter",
+            "selectionsection": "inv_cat2",
+            "listbox": "datacenters",
+            "listboxmsg": "Datacenter",
+            "listid": "datacenter",
+            "ischecked": "True",
+            "inputname": "datacenter",
+            "model_extra": "inventory"
+        },
+        "VPIC_DATACENTER": {
+            "displayname": "VPIC Datacenter",
+            "selectionsection": "inv_cat7",
+            "listbox": "vpicdatacenters",
+            "listboxmsg": "Datacenter",
+            "listid": "vpicdatacenter",
+            "inputname": "vpicdatacenter",
+            "ischecked": "False",
+            "model_extra": "inventory"
+        },
+        "INFRAVERSION": {
+            "displayname": "Infra Version",
+            "selectionsection": "inv_cat4",
+            "ischecked": "False",
+            "listbox": "infraversions",
+            "listboxmsg": "Infraversion",
+            "listid": "infraversion",
+            "inputname": "infraversion",
+            "model_extra": "inventory"
+        },
+        "MANUFACTURER": {
+            "displayname": "Manufacturer",
+            "selectionsection": "inv_cat2",
+            "listbox": "manufacturers",
+            "listboxmsg": "Manufacturer",
+            "listid": "manufacturer",
+            "inputname": "manufacturer",
+            "ischecked": "False",
+            "model_extra": "inventory"
+        },
+        "MODEL": {
+            "displayname": "Model",
+            "selectionsection": "inv_cat2",
+            "ischecked": "False",
+            "listbox": "models",
+            "listboxmsg": "Model",
+            "listid": "model",
+            "inputname": "model",
+            "model_extra": "inventory"
+        },
+        "APP_OWNERBUSINESSLINE": {
+            "displayname": "Owner Business Line",
+            "selectionsection": "inv_cat4",
+            "inputname": "ownerbusinessline",
+            "ischecked": "False",
+            "model_extra": "inventory"
+        },
+        "PERIMETER": {
+            "displayname": "Perimeter",
+            "selectionsection": "inv_cat4",
+            "listbox": "perimeters",
+            "listboxmsg": "Perimeter",
+            "listid": "perimeter",
+            "inputname": "perimeter",
+            "ischecked": "False",
+            "model_extra": "inventory"
+        },
+        "SUBPERIMETER": {
+            "displayname": "Subperimeter",
+            "selectionsection": "inv_cat4",
+            "inputname": "subperimeter",
+            "ischecked": "False",
+            "model_extra": "inventory"
+        },
+        "OSFAMILY": {
+            "displayname": "OS Family",
+            "selectionsection": "inv_cat3",
+            "ischecked": "False",
+            "listbox": "osfamilys",
+            "listboxmsg": "OS Family",
+            "listid": "osfamily",
+            "inputname": "osfamily",
+            "model_extra": "inventory"
+        },
+        "OSSHORTNAME": {
+            "displayname": "OS Name",
+            "selectionsection": "inv_cat3",
+            "ischecked": "True",
+            "listbox": "osshortnames",
+            "listboxmsg": "OS",
+            "listid": "osshortname",
+            "inputname": "osshortname",
+            "model_extra": "inventory"
+        },
+        "PAMELA_PRODUCT": {
+            "displayname": "Product",
+            "selectionsection": "inv_cat5",
+            "listbox": "products",
+            "listboxmsg": "Product",
+            "listid": "product",
+            "ischecked": "False",
+            "inputname": "product",
+            "model_extra": "inventory"
+        },
+        "SNOW_STATUS": {
+            "displayname": "Operational Status",
+            "selectionsection": "inv_cat6",
+            "ischecked": "False",
+            "listbox": "statuss",
+            "listboxmsg": "Operational Status",
+            "listid": "status",
+            "inputname": "status",
+            "model_extra": "inventory"
+        },
+        "LIVE_STATUS": {
+            "displayname": "Live Status",
+            "selectionsection": "inv_cat6",
+            "ischecked": "True",
+            "listbox": "livestatuss",
+            "listboxmsg": "Live Status",
+            "listid": "livestatus",
+            "inputname": "livestatus",
+            "model_extra": "inventory"
+        },
+        "PAMELA_ADDM_LASTSEEN": {
+            "displayname": "Last seen in Pamela",
+            "selectionsection": "inv_cat6",
+            "inputname": "pamelalastseen",
+            "fieldtype": "date",
+            "ischecked": "False",
+            "model_extra": "inventory"
+        },
+        "APP_VITALAPP": {
+            "displayname": "Vital App",
+            "selectionsection": "inv_cat1",
+            "inputname": "vitalapp",
+            "ischecked": "False",
+            "model_extra": "inventory"
+        },
+        "APP_ITCLUSTER": {
+            "displayname": "IT Cluster",
+            "selectionsection": "inv_cat4",
+            "inputname": "itcluster",
+            "ischecked": "False",
+            "model_extra": "inventory"
+        },
+        "APP_CRITICALITY": {
+            "displayname": "Criticality",
+            "selectionsection": "inv_cat1",
+            "inputname": "criticality",
+            "ischecked": "False",
+            "model_extra": "inventory"
+        },
+        "ENVIRONMENT": {
+            "displayname": "Environment",
+            "selectionsection": "inv_cat4",
+            "ischecked": "True",
+            "listbox": "environments",
+            "listboxmsg": "Environment",
+            "listid": "environment",
+            "inputname": "environment",
+            "model_extra": "inventory"
+        },
+        "SHORT_ENVIRONMENT": {
+            "displayname": "Environment short",
+            "selectionsection": "inv_cat4",
+            "listbox": "shortenvironments",
+            "listboxmsg": "Environment Short",
+            "listid": "shortenvironment",
+            "inputname": "shortenvironment",
+            "ischecked": "False",
+            "model_extra": "inventory"
+        },
+        "ECOSYSTEM": {
+            "displayname": "Ecosystem",
+            "selectionsection": "inv_cat5",
+            "ischecked": "False",
+            "inputname": "ecosystem",
+            "model_extra": "inventory"
+        },
+        "SUBSCRIPTION_ID": {
+            "displayname": "Subscription ID",
+            "selectionsection": "inv_cat4",
+            "inputname": "subscriptionid",
+            "ischecked": "False",
+            "model_extra": "inventory"
+        },
+        "SUBSCRIPTION_STATE": {
+            "displayname": "Subscription State",
+            "selectionsection": "inv_cat4",
+            "inputname": "subscriptionstate",
+            "ischecked": "False",
+            "model_extra": "inventory"
+        },
+        "SUBSCRIPTION_OWNER": {
+            "displayname": "Server Owner",
+            "selectionsection": "inv_cat4",
+            "inputname": "serverowner",
+            "ischecked": "False",
+            "model_extra": "inventory"
+        },
+        "VLAN": {
+            "displayname": "NetIP(VLAN)",
+            "selectionsection": "inv_cat3",
+            "inputname": "netip",
+            "ischecked": "False",
+            "model_extra": "inventory"
+        },
+        "IPADDRESS": {
+            "displayname": "IPAddress",
+            "selectionsection": "inv_cat3",
+            "inputname": "ipaddress",
+            "ischecked": "False",
+            "model_extra": "inventory"
+        },
+        "FQDN": {
+            "displayname": "FQDN",
+            "selectionsection": "inv_cat3",
+            "inputname": "fqdn",
+            "ischecked": "False",
+            "model_extra": "inventory"
+        },
+        "VMTYPE": {
+            "displayname": "VM Type",
+            "selectionsection": "inv_cat7",
+            "inputname": "vmtype",
+            "ischecked": "False",
+            "model_extra": "inventory"
+        },
+        "VPIC_HOST": {
+            "displayname": "VPIC Hypervisor",
+            "selectionsection": "inv_cat7",
+            "inputname": "vpichostname",
+            "ischecked": "False",
+            "model_extra": "inventory"
+        },
+        "AFFINITY": {
+            "displayname": "Affinity",
+            "selectionsection": "inv_cat7",
+            "listbox": "pamelaaffinitys",
+            "listboxmsg": "Affinity",
+            "listid": "pamelaaffinity",
+            "inputname": "pamelaaffinity",
+            "ischecked": "False",
+            "model_extra": "inventory"
+        },
+        "HYPERVISOR": {
+            "displayname": "Pamela Hypervisor",
+            "selectionsection": "inv_cat7",
+            "inputname": "pamelahypervisor",
+            "ischecked": "False",
+            "model_extra": "inventory"
+        },
+        "PAMELA_VPIC_CLUSTER": {
+            "displayname": "VMware Cluster",
+            "selectionsection": "inv_cat7",
+            "listbox": "vpicclusters",
+            "listboxmsg": "VMware Cluster",
+            "listid": "vpiccluster",
+            "inputname": "vpiccluster",
+            "ischecked": "False",
+            "model_extra": "inventory"
+        },
+        "VPIC_VCNAME": {
+            "displayname": "vCenter Name",
+            "selectionsection": "inv_cat7",
+            "listbox": "vpicvcnames",
+            "listboxmsg": "vCenter",
+            "listid": "vpicvcname",
+            "inputname": "vpicvcname",
+            "ischecked": "False",
+            "model_extra": "inventory"
+        },
+        "VPIC_VMGROUPS": {
+            "displayname": "VM Groups",
+            "selectionsection": "inv_cat7",
+            "listbox": "vpicvmgroupss",
+            "listboxmsg": "VM Groups",
+            "listid": "vpicvmgroup",
+            "inputname": "vpicvmgroup",
+            "ischecked": "False",
+            "model_extra": "inventory"
+        },
+        "VPIC_RESOURCEPOOL": {
+            "displayname": "Resource Pool",
+            "selectionsection": "inv_cat7",
+            "listbox": "resourcepools",
+            "listboxmsg": "Resource Pool",
+            "listid": "resourcepool",
+            "inputname": "resourcepool",
+            "ischecked": "False",
+            "model_extra": "inventory"
+        },
+        "OPENSTACK_POWERSTATE": {
+            "displayname": "Openstack VM State",
+            "selectionsection": "inv_cat7",
+            "inputname": "openstackvmstate",
+            "ischecked": "False",
+            "model_extra": "inventory"
+        },
+        "OPENSTACK_INFRA": {
+            "displayname": "Openstack infra",
+            "selectionsection": "inv_cat7",
+            "inputname": "oginfra",
+            "ischecked": "False",
+            "model_extra": "inventory"
+        },
+        "OPENSTACK_HOST": {
+            "displayname": "Openstack Host",
+            "selectionsection": "inv_cat7",
+            "inputname": "openstackhost",
+            "ischecked": "False",
+            "model_extra": "inventory"
+        },
+        "COUNTRY": {
+            "displayname": "Country",
+            "selectionsection": "inv_cat4",
+            "listbox": "pamelacountrys",
+            "listboxmsg": "Country",
+            "listid": "pamelacountry",
+            "inputname": "pamelacountry",
+            "ischecked": "False",
+            "model_extra": "inventory"
+        },
+        "MACHINE_TYPE": {
+            "displayname": "Machine Type",
+            "selectionsection": "inv_cat2",
+            "listbox": "machinetypes",
+            "listboxmsg": "Machine Type",
+            "listid": "machinetype",
+            "inputname": "machinetype",
+            "ischecked": "False",
+            "model_extra": "inventory"
+        },
+        "ASSETGEN_ROOM": {
+            "displayname": "Asset Gen Room",
+            "selectionsection": "inv_cat2",
+            "inputname": "assetgenroom",
+            "ischecked": "False",
+            "model_extra": "inventory"
+        },
+        "TECHFAMILY": {
+            "displayname": "Tech Family",
+            "selectionsection": "inv_cat3",
+            "listbox": "techfams",
+            "listboxmsg": "Tech Family",
+            "listid": "techfam",
+            "inputname": "techfam",
+            "ischecked": "False",
+            "model_extra": "inventory"
+        },
+        "SUBTECHFAMILY": {
+            "displayname": "Sub Tech Family",
+            "selectionsection": "inv_cat3",
+            "listbox": "subtechfams",
+            "listboxmsg": "Sub Tech Family",
+            "listid": "subtechfam",
+            "inputname": "subtechfam",
+            "ischecked": "False",
+            "model_extra": "inventory"
+        },
+        "OBSO_HWPURCHASEDATE": {
+            "displayname": "Obso Purchase Date",
+            "selectionsection": "inv_cat2",
+            "inputname": "obsopurchasedate",
+            "fieldtype": "date",
+            "ischecked": "False",
+            "model_extra": "inventory"
+        },
+        "OBSO_HW_ENDOFEXTENDEDDATE": {
+            "displayname": "Obsolescense HW",
+            "selectionsection": "inv_cat2",
+            "inputname": "obso",
+            "fieldtype": "date",
+            "ischecked": "False",
+            "model_extra": "inventory"
+        },
+        "PARKPLACEENDON": {
+            "displayname": "ParkPlace On",
+            "selectionsection": "inv_cat2",
+            "inputname": "parkplaceon",
+            "ischecked": "False",
+            "model_extra": "inventory"
+        },
+        "PARKPLACESTARTON": {
+            "displayname": "ParkPlace Start On",
+            "selectionsection": "inv_cat2",
+            "inputname": "parkplacestarton",
+            "fieldtype": "date",
+            "ischecked": "False",
+            "model_extra": "inventory"
+        },
+        "DECOMREQ": {
+            "displayname": "Pamela DecomRequest",
+            "selectionsection": "inv_cat2",
+            "inputname": "decomrequest",
+            "ischecked": "False",
+            "model_extra": "inventory"
+        },
+        "IDRAC_NAME": {
+            "displayname": "iDRAC Name",
+            "selectionsection": "inv_cat2",
+            "inputname": "idracname",
+            "ischecked": "False",
+            "model_extra": "inventory"
+        },
+        "IDRAC_IP": {
+            "displayname": "iDRAC IP",
+            "selectionsection": "inv_cat2",
+            "inputname": "idracip",
+            "ischecked": "False",
+            "model_extra": "inventory"
+        },
+        "PAAS_COMMENT": {
+            "displayname": "PAAS Comment",
+            "selectionsection": "inv_cat8",
+            "ischecked": "False",
+            "inputname": "paascomment",
+            "model_extra": "inventory"
+        },
+        "PAAS_PHASE": {
+            "displayname": "PAAS Phase",
+            "selectionsection": "inv_cat8",
+            "ischecked": "False",
+            "inputname": "paasphase",
+            "model_extra": "inventory"
+        },
+        "PAAS_REQUESTER": {
+            "displayname": "PAAS Requester",
+            "selectionsection": "inv_cat8",
+            "ischecked": "False",
+            "inputname": "paasrequester",
+            "model_extra": "inventory"
+        }
+    }
+}
