@@ -1,0 +1,111 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chimera - Annotations bulk log</title>
+    <link rel="stylesheet" type="text/css" href="{% static 'inventory/css/inventory.css' %}">
+    <link rel="icon" type="image/svg+xml" href="{% static 'inventory/img/favicon.svg' %}">
+    <style>
+        /* inventory.css locks html/body (overflow hidden) for the inventory table layout: this page scrolls normally */
+        html, body { height: auto; min-height: 100%; overflow: auto; }
+        .rs-page { padding: 16px 24px; }
+        .rs-title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+        .rs-title h2 { margin: 0; font-size: 1.25rem; color: var(--text-6); }
+        .rs-btn { box-sizing: border-box; margin: 0; padding: 5px 12px; font-family: inherit; font-size: 0.85rem; font-weight: 400; line-height: 1.4; border-radius: 5px; border: 1px solid var(--border-1); background: var(--bg-14); color: var(--text-6); cursor: pointer; text-decoration: none; display: inline-block; }
+        .rs-btn:hover { background: var(--bg-15); box-shadow: none; transform: none; }
+        .rs-btn.small { padding: 2px 8px; font-size: 0.78rem; }
+        .rs-search { display: flex; gap: 6px; margin-bottom: 12px; }
+        .rs-search input { padding: 5px 8px; font: inherit; font-size: 0.85rem; min-width: 220px; border: 1px solid var(--border-1); border-radius: 5px; background: var(--bg-14); color: var(--text-6); }
+        .rs-search input[type="text"]:not([type="radio"]):not([type="checkbox"]):focus { outline: none; border-color: #3b82f6; box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.15); }
+        .rs-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; background: var(--bg-14); border: 1px solid var(--border-1); }
+        .rs-table th { text-align: left; padding: 8px 10px; background: var(--bg-15); color: var(--text-6); font-weight: 600; border-bottom: 1px solid var(--border-1); white-space: nowrap; }
+        .rs-table td { padding: 7px 10px; border-bottom: 1px solid var(--border-1); color: var(--text-6); vertical-align: top; word-break: break-word; }
+        .rs-nowrap { white-space: nowrap; }
+        .rs-sub { font-size: 0.78rem; color: var(--text-13); }
+        .rs-action { display: inline-block; font-size: 0.75rem; font-weight: 600; padding: 2px 8px; border-radius: 10px; background: #e2e8f0; color: #4a5568; }
+        .rs-action.delete { background: #fee2e2; color: #991b1b; }
+        .rs-error { color: #b91c1c; }
+        .rs-empty { padding: 30px; text-align: center; color: var(--text-13); }
+        .rs-pagination { display: flex; gap: 6px; align-items: center; justify-content: flex-end; margin-top: 12px; font-size: 0.85rem; color: var(--text-13); }
+    </style>
+</head>
+<body>
+<script>
+    if (localStorage.getItem('darkMode') === 'true') { document.documentElement.setAttribute('data-theme', 'dark-mode'); }
+</script>
+
+<div id="topbar">
+    <div id="app-info"><span>Inventory - Annotations bulk log</span></div>
+    <div id="user-info">
+        <span>Welcome, {{ user.username }}</span>
+        <a href="{% url 'logout' %}">Logout</a>
+    </div>
+</div>
+
+<div class="rs-page">
+    <div class="rs-title">
+        <h2>{% if log %}{{ log.count }} annotation{{ log.count|pluralize }} deleted by {{ log.username }} on {{ log.created_at|date:"d.m.Y H:i" }}{% else %}Bulk log{% endif %}</h2>
+        {% if log %}<a class="rs-btn" href="{% url 'inventory:annotations_log' %}">Back to the log</a>
+        {% else %}<a class="rs-btn" href="{% url 'inventory:annotations_summary' %}">Back to annotations</a>{% endif %}
+    </div>
+
+    {% if log %}
+    <form class="rs-search" method="get">
+        <input type="text" name="server" value="{{ server }}" placeholder="Server contains...">
+        <button type="submit" class="rs-btn">Filter</button>
+    </form>
+    {% endif %}
+
+    {% if not page_obj.object_list %}
+    <div class="rs-table rs-empty">{% if log %}No deleted annotation to show.{% else %}No bulk action yet.{% endif %}</div>
+    {% elif log %}
+    <table class="rs-table">
+        <thead><tr><th>Server</th><th>Type</th><th>Annotation</th><th>ServiceNow</th><th>Created</th><th>Status</th><th>Resolution</th></tr></thead>
+        <tbody>
+        {% for d in page_obj %}
+            <tr>
+                <td class="rs-nowrap">{{ d.SERVER_ID }}</td>
+                <td>{{ d.data.type }}</td>
+                <td>{{ d.data.text|linebreaksbr }}
+                    {% if d.data.obso %}<div class="rs-sub">{% for key, value in d.data.obso.items %}{% if value %}{{ key }}: {{ value }}&ensp;{% endif %}{% endfor %}</div>{% endif %}</td>
+                <td>{{ d.data.servicenow }}</td>
+                <td class="rs-nowrap">{{ d.data.user }}<div class="rs-sub">{{ d.data.date|slice:":10" }}</div></td>
+                <td>{{ d.data.status }}</td>
+                <td>{% if d.data.resolved_by %}{{ d.data.resolved_by }} <span class="rs-sub">{{ d.data.resolved_at|slice:":10" }}</span>{% endif %}
+                    {% if d.data.resolution_note %}<div>{{ d.data.resolution_note|linebreaksbr }}</div>{% endif %}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <table class="rs-table">
+        <thead><tr><th>Date</th><th>User</th><th>Action</th><th>Annotations</th><th>Changes</th><th>Selection</th><th></th></tr></thead>
+        <tbody>
+        {% for l in page_obj %}
+            <tr>
+                <td class="rs-nowrap">{{ l.created_at|date:"d.m.Y H:i" }}</td>
+                <td>{{ l.username }}</td>
+                <td><span class="rs-action {{ l.action }}">{{ l.get_action_display }}</span></td>
+                <td>{{ l.count }}{% if l.count != l.requested %} <span class="rs-sub">of {{ l.requested }} selected</span>{% endif %}
+                    {% if l.error %}<div class="rs-error">{{ l.error }}</div>{% endif %}</td>
+                <td>{% for key, value in l.details.items %}<div>{{ key }}: {{ value|default:"(empty)" }}</div>{% endfor %}</td>
+                <td>{% for key, value in l.filters.items %}<div>{{ key }}: {{ value }}</div>{% empty %}<span class="rs-sub">Ticked one by one</span>{% endfor %}</td>
+                <td>{% if l.action == 'delete' %}<a class="rs-btn small" href="{% url 'inventory:annotations_log_detail' l.id %}">View content</a>{% endif %}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+
+    {% if page_obj.has_other_pages %}
+    <div class="rs-pagination">
+        {% if page_obj.has_previous %}<a class="rs-btn small" href="?server={{ server|urlencode }}&page={{ page_obj.previous_page_number }}">&larr; Previous</a>{% endif %}
+        <span>Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }} ({{ page_obj.paginator.count }})</span>
+        {% if page_obj.has_next %}<a class="rs-btn small" href="?server={{ server|urlencode }}&page={{ page_obj.next_page_number }}">Next &rarr;</a>{% endif %}
+    </div>
+    {% endif %}
+</div>
+</body>
+</html>
